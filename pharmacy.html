@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pharmacy Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f9ff;
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(to right, #0077b6, #00b4d8);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+    }
+
+    header p {
+      margin-top: 10px;
+      font-size: 1.2rem;
+    }
+
+    nav {
+      background-color: #023e8a;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 8px 16px;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+
+    nav a:hover {
+      background-color: #0077b6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h2 {
+      color: #0077b6;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      border-left: 6px solid #00b4d8;
+      padding-left: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    th, td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background-color: #caf0f8;
+      color: #03045e;
+    }
+
+    tr:hover {
+      background-color: #f1faff;
+    }
+
+    .add-button {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 12px 25px;
+      background-color: #00b4d8;
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .add-button:hover {
+      background-color: #0077b6;
+      transform: scale(1.05);
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.4);
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      margin: 10% auto;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      width: 80%;
+      max-width: 600px;
+      animation: modalFadeIn 0.3s;
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: black;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #0077b6;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+
+    .btn-primary {
+      background-color: #00b4d8;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #0077b6;
+    }
+
+    .btn-secondary {
+      background-color: #f1f1f1;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background-color: #ddd;
+    }
+
+    /* Tab system */
+    .tab-container {
+      margin-top: 30px;
+    }
+
+    .tab-buttons {
+      display: flex;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 20px;
+    }
+
+    .tab-button {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      color: #0077b6;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+
+    .tab-button.active {
+      border-bottom: 3px solid #00b4d8;
+      color: #03045e;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Action buttons in tables */
+    .action-btn {
+      padding: 5px 10px;
+      margin: 0 3px;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .edit-btn {
+      background-color: #ffc107;
+      color: #333;
+    }
+
+    .delete-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .complete-btn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .low-stock {
+      color: #dc3545;
+      font-weight: bold;
+    }
+
+    .in-stock {
+      color: #28a745;
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      th {
+        display: none;
+      }
+
+      td {
+        position: relative;
+        padding-left: 50%;
+        border: none;
+        border-bottom: 1px solid #eee;
+      }
+
+      td::before {
+        position: absolute;
+        top: 15px;
+        left: 20px;
+        font-weight: bold;
+        color: #0077b6;
+        content: attr(data-label);
+      }
+
+      .modal-content {
+        width: 95%;
+        margin: 20% auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Pharmacy Dashboard</h1>
+    <p>Manage Medicine Stock and Orders</p>
+  </header>
+
+  <nav>
+    <a href="#" class="nav-link" data-tab="home"> Home</a>
+    <a href="#" class="nav-link" data-tab="medicines"> Medicines</a>
+    <a href="#" class="nav-link" data-tab="stock"> Stock</a>
+    <a href="#" class="nav-link" data-tab="orders"> Orders</a>
+    <a href="index.html" class="nav-link" data-tab="logout"> Logout</a>
+  </nav>
+
+  <div class="container">
+    <!-- Home Tab -->
+    <div id="home" class="tab-content active">
+      <h2>Welcome to Pharmacy Dashboard</h2>
+      <p>Use the navigation menu above to manage your pharmacy inventory, stock, and orders.</p>
+      
+      <div style="display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 200px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+          <h3 style="color: #00b4d8;">Total Medicines</h3>
+          <p style="font-size: 2rem; font-weight: bold;" id="total-medicines">0</p>
+        </div>
+        <div style="flex: 1; min-width: 200px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+          <h3 style="color: #00b4d8;">Low Stock Items</h3>
+          <p style="font-size: 2rem; font-weight: bold;" id="low-stock">0</p>
+        </div>
+        <div style="flex: 1; min-width: 200px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+          <h3 style="color: #00b4d8;">Pending Orders</h3>
+          <p style="font-size: 2rem; font-weight: bold;" id="pending-orders">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Medicines Tab -->
+    <div id="medicines" class="tab-content">
+      <h2>Medicine Inventory</h2>
+      <table id="medicine-table">
+        <thead>
+          <tr>
+            <th>Medicine Name</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Expiry Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Medicine data will be inserted here by JavaScript -->
+        </tbody>
+      </table>
+
+      <button class="add-button" id="add-medicine-btn">+ Add New Medicine</button>
+    </div>
+
+    <!-- Stock Tab -->
+    <div id="stock" class="tab-content">
+      <h2>Stock Management</h2>
+      <table id="stock-table">
+        <thead>
+          <tr>
+            <th>Medicine Name</th>
+            <th>Current Stock</th>
+            <th>Reorder Level</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Stock data will be inserted here by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Orders Tab -->
+    <div id="orders" class="tab-content">
+      <h2>Order Management</h2>
+      <table id="orders-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer Name</th>
+            <th>Medicine</th>
+            <th>Quantity</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Orders data will be inserted here by JavaScript -->
+        </tbody>
+      </table>
+
+      <button class="add-button" id="add-order-btn">+ Create New Order</button>
+    </div>
+  </div>
+
+  <!-- Add Medicine Modal -->
+  <div id="medicine-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Add New Medicine</h2>
+      <form id="medicine-form">
+        <div class="form-group">
+          <label for="medicine-name">Medicine Name</label>
+          <input type="text" id="medicine-name" required>
+        </div>
+        <div class="form-group">
+          <label for="medicine-category">Category</label>
+          <select id="medicine-category" required>
+            <option value="">Select Category</option>
+            <option value="Tablet">Tablet</option>
+            <option value="Capsule">Capsule</option>
+            <option value="Syrup">Syrup</option>
+            <option value="Injection">Injection</option>
+            <option value="Powder">Powder</option>
+            <option value="Cream">Cream</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="medicine-quantity">Quantity</label>
+          <input type="number" id="medicine-quantity" required>
+        </div>
+        <div class="form-group">
+          <label for="medicine-price">Price (per unit)</label>
+          <input type="number" id="medicine-price" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label for="medicine-expiry">Expiry Date</label>
+          <input type="date" id="medicine-expiry" required>
+        </div>
+        <div class="form-group">
+          <label for="medicine-reorder">Reorder Level</label>
+          <input type="number" id="medicine-reorder" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancel-medicine">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Order Modal -->
+  <div id="order-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Create New Order</h2>
+      <form id="order-form">
+        <div class="form-group">
+          <label for="customer-name">Customer Name</label>
+          <input type="text" id="customer-name" required>
+        </div>
+        <div class="form-group">
+          <label for="order-medicine">Medicine</label>
+          <select id="order-medicine" required>
+            <option value="">Select Medicine</option>
+            <!-- Medicines will be populated by JavaScript -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="order-quantity">Quantity</label>
+          <input type="number" id="order-quantity" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancel-order">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Stock Update Modal -->
+  <div id="stock-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Update Stock</h2>
+      <form id="stock-form">
+        <div class="form-group">
+          <label for="stock-medicine-name">Medicine</label>
+          <input type="text" id="stock-medicine-name" readonly>
+        </div>
+        <div class="form-group">
+          <label for="stock-action">Action</label>
+          <select id="stock-action" required>
+            <option value="add">Add Stock</option>
+            <option value="remove">Remove Stock</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="stock-amount">Amount</label>
+          <input type="number" id="stock-amount" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancel-stock">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Sample data with 6 medicines
+    let medicines = [
+      { id: 1, name: "Paracetamol 500mg", category: "Tablet", quantity: 250, price: 0.50, expiry: "2025-12-31", reorder: 50 },
+      { id: 2, name: "Amoxicillin 250mg", category: "Capsule", quantity: 180, price: 1.20, expiry: "2025-11-15", reorder: 30 },
+      { id: 3, name: "Ibuprofen 200mg", category: "Tablet", quantity: 120, price: 0.75, expiry: "2026-03-20", reorder: 25 },
+      { id: 4, name: "Cetirizine 10mg", category: "Tablet", quantity: 95, price: 0.60, expiry: "2026-01-10", reorder: 20 },
+      { id: 5, name: "Omeprazole 20mg", category: "Capsule", quantity: 65, price: 1.50, expiry: "2025-10-30", reorder: 15 },
+      { id: 6, name: "ORS Lemon", category: "Powder", quantity: 40, price: 0.80, expiry: "2026-06-15", reorder: 10 }
+    ];
+
+    // Sample orders
+    let orders = [
+      { id: 1001, customer: "John Smith", medicineId: 1, medicineName: "Paracetamol 500mg", quantity: 20, date: "2023-06-10", status: "Completed" },
+      { id: 1002, customer: "Emily Johnson", medicineId: 2, medicineName: "Amoxicillin 250mg", quantity: 15, date: "2023-06-12", status: "Pending" },
+      { id: 1003, customer: "Michael Brown", medicineId: 3, medicineName: "Ibuprofen 200mg", quantity: 10, date: "2023-06-15", status: "Pending" },
+      { id: 1004, customer: "Sarah Davis", medicineId: 4, medicineName: "Cetirizine 10mg", quantity: 5, date: "2023-06-16", status: "Completed" }
+    ];
+
+    // DOM elements
+    const navLinks = document.querySelectorAll('.nav-link');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const medicineTable = document.getElementById('medicine-table').querySelector('tbody');
+    const stockTable = document.getElementById('stock-table').querySelector('tbody');
+    const ordersTable = document.getElementById('orders-table').querySelector('tbody');
+    const addMedicineBtn = document.getElementById('add-medicine-btn');
+    const addOrderBtn = document.getElementById('add-order-btn');
+    const medicineModal = document.getElementById('medicine-modal');
+    const orderModal = document.getElementById('order-modal');
+    const stockModal = document.getElementById('stock-modal');
+    const closeButtons = document.querySelectorAll('.close');
+    const cancelMedicineBtn = document.getElementById('cancel-medicine');
+    const cancelOrderBtn = document.getElementById('cancel-order');
+    const cancelStockBtn = document.getElementById('cancel-stock');
+    const medicineForm = document.getElementById('medicine-form');
+    const orderForm = document.getElementById('order-form');
+    const stockForm = document.getElementById('stock-form');
+    const orderMedicineSelect = document.getElementById('order-medicine');
+    const totalMedicinesElement = document.getElementById('total-medicines');
+    const lowStockElement = document.getElementById('low-stock');
+    const pendingOrdersElement = document.getElementById('pending-orders');
+
+    // Current medicine being edited/updated
+    let currentMedicineId = null;
+    let currentStockMedicineId = null;
+
+    // Tab switching
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const tabId = link.getAttribute('data-tab');
+        
+        // Update active tab
+        navLinks.forEach(navLink => navLink.classList.remove('active'));
+        link.classList.add('active');
+        
+        // Show corresponding content
+        tabContents.forEach(content => content.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        
+        // Update dashboard stats when home tab is clicked
+        if (tabId === 'home') {
+          updateDashboardStats();
+        }
+      });
+    });
+
+    // Initialize the page
+    function init() {
+      renderMedicineTable();
+      renderStockTable();
+      renderOrdersTable();
+      updateDashboardStats();
+      
+      // Set home tab as active by default
+      document.querySelector('.nav-link[data-tab="home"]').classList.add('active');
+    }
+
+    // Render medicine table
+    function renderMedicineTable() {
+      medicineTable.innerHTML = '';
+      medicines.forEach(medicine => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td data-label="Medicine Name">${medicine.name}</td>
+          <td data-label="Category">${medicine.category}</td>
+          <td data-label="Quantity">${medicine.quantity}</td>
+          <td data-label="Price">$${medicine.price.toFixed(2)}</td>
+          <td data-label="Expiry Date">${medicine.expiry}</td>
+          <td data-label="Actions">
+            <button class="action-btn edit-btn" data-id="${medicine.id}">Edit</button>
+            <button class="action-btn delete-btn" data-id="${medicine.id}">Delete</button>
+          </td>
+        `;
+        medicineTable.appendChild(row);
+      });
+      
+      // Add event listeners to action buttons
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => editMedicine(e.target.getAttribute('data-id')));
+      });
+      
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => deleteMedicine(e.target.getAttribute('data-id')));
+      });
+    }
+
+    // Render stock table
+    function renderStockTable() {
+      stockTable.innerHTML = '';
+      medicines.forEach(medicine => {
+        const status = medicine.quantity <= medicine.reorder ? 'Low Stock' : 'In Stock';
+        const statusClass = medicine.quantity <= medicine.reorder ? 'low-stock' : 'in-stock';
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td data-label="Medicine Name">${medicine.name}</td>
+          <td data-label="Current Stock">${medicine.quantity}</td>
+          <td data-label="Reorder Level">${medicine.reorder}</td>
+          <td data-label="Status" class="${statusClass}">${status}</td>
+          <td data-label="Actions">
+            <button class="action-btn edit-btn" data-id="${medicine.id}">Update</button>
+          </td>
+        `;
+        stockTable.appendChild(row);
+      });
+      
+      // Add event listeners to update buttons
+      document.querySelectorAll('#stock-table .edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => updateStock(e.target.getAttribute('data-id')));
+      });
+    }
+
+    // Render orders table
+    function renderOrdersTable() {
+      ordersTable.innerHTML = '';
+      orders.forEach(order => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td data-label="Order ID">${order.id}</td>
+          <td data-label="Customer Name">${order.customer}</td>
+          <td data-label="Medicine">${order.medicineName}</td>
+          <td data-label="Quantity">${order.quantity}</td>
+          <td data-label="Date">${order.date}</td>
+          <td data-label="Status">${order.status}</td>
+          <td data-label="Actions">
+            ${order.status === 'Pending' ? 
+              `<button class="action-btn complete-btn" data-id="${order.id}">Complete</button>` : 
+              'Completed'}
+          </td>
+        `;
+        ordersTable.appendChild(row);
+      });
+      
+      // Add event listeners to complete buttons
+      document.querySelectorAll('.complete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => completeOrder(e.target.getAttribute('data-id')));
+      });
+    }
+
+    // Update dashboard statistics
+    function updateDashboardStats() {
+      totalMedicinesElement.textContent = medicines.length;
+      
+      const lowStockCount = medicines.filter(m => m.quantity <= m.reorder).length;
+      lowStockElement.textContent = lowStockCount;
+      
+      const pendingOrdersCount = orders.filter(o => o.status === 'Pending').length;
+      pendingOrdersElement.textContent = pendingOrdersCount;
+    }
+
+    // Open add medicine modal
+    addMedicineBtn.addEventListener('click', () => {
+      currentMedicineId = null;
+      medicineForm.reset();
+      document.querySelector('#medicine-modal h2').textContent = 'Add New Medicine';
+      medicineModal.style.display = 'block';
+    });
+
+    // Open add order modal
+    addOrderBtn.addEventListener('click', () => {
+      // Populate medicine dropdown
+      orderMedicineSelect.innerHTML = '<option value="">Select Medicine</option>';
+      medicines.forEach(medicine => {
+        const option = document.createElement('option');
+        option.value = medicine.id;
+        option.textContent = `${medicine.name} (${medicine.category}) - Stock: ${medicine.quantity}`;
+        orderMedicineSelect.appendChild(option);
+      });
+      
+      orderForm.reset();
+      orderModal.style.display = 'block';
+    });
+
+    // Edit medicine
+    function editMedicine(id) {
+      const medicine = medicines.find(m => m.id == id);
+      if (!medicine) return;
+      
+      currentMedicineId = id;
+      document.getElementById('medicine-name').value = medicine.name;
+      document.getElementById('medicine-category').value = medicine.category;
+      document.getElementById('medicine-quantity').value = medicine.quantity;
+      document.getElementById('medicine-price').value = medicine.price;
+      document.getElementById('medicine-expiry').value = medicine.expiry;
+      document.getElementById('medicine-reorder').value = medicine.reorder;
+      
+      document.querySelector('#medicine-modal h2').textContent = 'Edit Medicine';
+      medicineModal.style.display = 'block';
+    }
+
+    // Update stock
+    function updateStock(id) {
+      const medicine = medicines.find(m => m.id == id);
+      if (!medicine) return;
+      
+      currentStockMedicineId = id;
+      document.getElementById('stock-medicine-name').value = medicine.name;
+      document.getElementById('stock-action').value = 'add';
+      document.getElementById('stock-amount').value = '';
+      
+      stockModal.style.display = 'block';
+    }
+
+    // Delete medicine
+    function deleteMedicine(id) {
+      if (confirm('Are you sure you want to delete this medicine?')) {
+        medicines = medicines.filter(m => m.id != id);
+        // Also remove any orders for this medicine
+        orders = orders.filter(o => o.medicineId != id);
+        renderMedicineTable();
+        renderStockTable();
+        renderOrdersTable();
+        updateDashboardStats();
+      }
+    }
+
+    // Complete order
+    function completeOrder(id) {
+      const order = orders.find(o => o.id == id);
+      if (!order) return;
+      
+      order.status = 'Completed';
+      renderOrdersTable();
+      updateDashboardStats();
+    }
+
+    // Save medicine form
+    medicineForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const medicineData = {
+        name: document.getElementById('medicine-name').value,
+        category: document.getElementById('medicine-category').value,
+        quantity: parseInt(document.getElementById('medicine-quantity').value),
+        price: parseFloat(document.getElementById('medicine-price').value),
+        expiry: document.getElementById('medicine-expiry').value,
+        reorder: parseInt(document.getElementById('medicine-reorder').value)
+      };
+      
+      if (currentMedicineId) {
+        // Update existing medicine
+        const index = medicines.findIndex(m => m.id == currentMedicineId);
+        if (index !== -1) {
+          medicines[index] = { ...medicines[index], ...medicineData };
+        }
+      } else {
+        // Add new medicine
+        const newId = medicines.length > 0 ? Math.max(...medicines.map(m => m.id)) + 1 : 1;
+        medicines.push({ id: newId, ...medicineData });
+      }
+      
+      medicineModal.style.display = 'none';
+      renderMedicineTable();
+      renderStockTable();
+      updateDashboardStats();
+    });
+
+    // Save order form
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const medicineId = parseInt(orderMedicineSelect.value);
+      const medicine = medicines.find(m => m.id == medicineId);
+      if (!medicine) return;
+      
+      const orderData = {
+        customer: document.getElementById('customer-name').value,
+        medicineId: medicineId,
+        medicineName: medicine.name,
+        quantity: parseInt(document.getElementById('order-quantity').value),
+        date: new Date().toISOString().split('T')[0],
+        status: 'Pending'
+      };
+      
+      // Check if enough stock is available
+      if (orderData.quantity > medicine.quantity) {
+        alert('Not enough stock available!');
+        return;
+      }
+      
+      // Create new order
+      const newId = orders.length > 0 ? Math.max(...orders.map(o => o.id)) + 1 : 1001;
+      orders.push({ id: newId, ...orderData });
+      
+      // Reduce stock (we'll update the full stock when order is completed)
+      // medicine.quantity -= orderData.quantity;
+      
+      orderModal.style.display = 'none';
+      renderOrdersTable();
+      updateDashboardStats();
+    });
+
+    // Save stock form
+    stockForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const medicine = medicines.find(m => m.id == currentStockMedicineId);
+      if (!medicine) return;
+      
+      const action = document.getElementById('stock-action').value;
+      const amount = parseInt(document.getElementById('stock-amount').value);
+      
+      if (action === 'add') {
+        medicine.quantity += amount;
+      } else {
+        if (amount > medicine.quantity) {
+          alert('Cannot remove more than available stock!');
+          return;
+        }
+        medicine.quantity -= amount;
+      }
+      
+      stockModal.style.display = 'none';
+      renderMedicineTable();
+      renderStockTable();
+      updateDashboardStats();
+    });
+
+    // Close modals
+    closeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        medicineModal.style.display = 'none';
+        orderModal.style.display = 'none';
+        stockModal.style.display = 'none';
+      });
+    });
+
+    cancelMedicineBtn.addEventListener('click', () => {
+      medicineModal.style.display = 'none';
+    });
+
+    cancelOrderBtn.addEventListener('click', () => {
+      orderModal.style.display = 'none';
+    });
+
+    cancelStockBtn.addEventListener('click', () => {
+      stockModal.style.display = 'none';
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === medicineModal) {
+        medicineModal.style.display = 'none';
+      }
+      if (e.target === orderModal) {
+        orderModal.style.display = 'none';
+      }
+      if (e.target === stockModal) {
+        stockModal.style.display = 'none';
+      }
+    });
+
+    // Logout button
+    document.querySelector('.nav-link[data-tab="logout"]').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        alert('Logged out successfully!');
+        // In a real app, you would redirect to login page
+        // window.location.href = 'login.html';
+      }
+    });
+
+    // Initialize the application
+    init();
+  </script>
+</body>
+</html>
